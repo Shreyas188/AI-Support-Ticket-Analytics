@@ -84,7 +84,7 @@ flowchart TD
 | REST API | FastAPI + Uvicorn | Async-ready, automatic OpenAPI `/docs`, Pydantic v2 contracts |
 | UI | Gradio 6.5.1 | Mounted directly on FastAPI via `gr.mount_gradio_app` for single-command startup |
 | Storage | SQLite (read-only URI execution) | Zero-setup embedded relational SQL engine for 500-row analytical queries |
-| Local LLM | Ollama (`qwen2.5-coder:7b` default) | Zero-cost local inference with native JSON-schema structured output |
+| Local LLM | Ollama (`qwen2.5-coder:7b` primary/default; optional `qwen2.5:3b`, `qwen2.5:1.5b`) | Zero-cost local inference with native JSON-schema structured output and lightweight model flexibility |
 | HTTP Client | HTTPX | Clean synchronous/timeout-safe REST client for Ollama `/api/tags` & `/api/chat` |
 | Data / Math | Pandas + NumPy | Defensive CSV parsing, timestamp normalization, and quartile calculations |
 | Testing | Pytest + FastAPI TestClient | Automated unit, database, validator, API, and mocked-LLM regression tests |
@@ -137,16 +137,26 @@ AI-Support-Ticket-Analytics/
 ### 5.1 Install Ollama & Pull Models (Zero Cost)
 
 1. Download and install Ollama for Windows from [https://ollama.com/download](https://ollama.com/download).
-2. Pull the default model (and optional lighter alternatives):
+2. Ensure Ollama is running (`ollama serve` if not already running in the system tray).
+
+#### Primary Model (Required)
+
+`qwen2.5-coder:7b` is the **primary and default** model configured for the application. **You do not need to download all three models**—pulling this single model is sufficient for full evaluation:
 
 ```powershell
 ollama pull qwen2.5-coder:7b
-ollama pull qwen2.5:3b
-ollama pull qwen2.5:1.5b
 ollama list
 ```
 
-Ensure Ollama is running (`ollama serve` if not already running in the system tray).
+#### Optional Lightweight Alternative Models
+
+The smaller models `qwen2.5:3b` and `qwen2.5:1.5b` are **optional** alternatives that provide flexibility on machines with limited RAM, VRAM, or CPU resources. You may skip them entirely or pull one only if you want faster, lower-memory inference (switchable at runtime via `OLLAMA_MODEL` in `.env`, the UI **Ollama Model** dropdown, or the `model` field in `POST /query`):
+
+```powershell
+# Optional — only needed for resource-constrained hardware
+ollama pull qwen2.5:3b
+ollama pull qwen2.5:1.5b
+```
 
 ### 5.2 Python Environment Setup
 
@@ -255,6 +265,8 @@ python -u scripts/evaluate_live.py
 ---
 
 ## 10. Verified Live Evaluation Results (`qwen2.5-coder:7b`)
+
+> **Model Attribution:** All accuracy and response-time measurements below were obtained using the **primary 7B model (`qwen2.5-coder:7b`)**. The optional lightweight models (`qwen2.5:3b` and `qwen2.5:1.5b`) are supported for constrained hardware but were not included in this benchmark run.
 
 Measured on `2026-12-15` using `python -u scripts/evaluate_live.py` (`scripts/live_eval_results.json`):
 - **Accuracy**: **20 / 20 (100.0%)**
